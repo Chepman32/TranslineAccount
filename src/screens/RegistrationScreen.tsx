@@ -126,21 +126,24 @@ export function RegistrationScreen({ navigation, route }: Props) {
     setNotice(t('registration.draftSaved'));
   };
 
-  const finish = handleSubmit(async values => {
-    await saveProfile({
-      ...values,
-      phone,
-      role,
-      completedAt: new Date().toISOString(),
-    });
+  const finish = handleSubmit(
+    async values => {
+      await saveProfile({
+        ...values,
+        phone,
+        role,
+        completedAt: new Date().toISOString(),
+      });
 
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: 'Profile' }],
-      }),
-    );
-  });
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'Profile' }],
+        }),
+      );
+    },
+    () => setNotice(t('registration.fixErrors')),
+  );
 
   const subtitle =
     role === 'carrier'
@@ -151,16 +154,19 @@ export function RegistrationScreen({ navigation, route }: Props) {
     <Screen
       footer={
         <View style={styles.footer}>
+          {!canFinish ? (
+            <Text style={styles.footerHint}>{t('registration.fixErrors')}</Text>
+          ) : null}
           <AppButton
             onPress={saveCurrentDraft}
             title={t('common.saveDraft')}
             variant="secondary"
           />
           <AppButton
-            disabled={!canFinish}
             loading={isSubmitting}
             onPress={finish}
             title={t('common.finish')}
+            variant={canFinish ? 'primary' : 'secondary'}
           />
         </View>
       }>
@@ -356,6 +362,12 @@ const makeStyles = (theme: ReturnType<typeof useAppTheme>) =>
     },
     footer: {
       gap: theme.spacing.s,
+    },
+    footerHint: {
+      color: theme.colors.textMuted,
+      fontSize: 13,
+      lineHeight: 18,
+      textAlign: 'center',
     },
     notice: {
       backgroundColor: theme.colors.surfaceStrong,

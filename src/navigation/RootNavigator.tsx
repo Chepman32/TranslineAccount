@@ -10,6 +10,13 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { enableScreens } from 'react-native-screens';
 import { useTranslation } from 'react-i18next';
 
+import { HomeScreen } from '../screens/figma/HomeScreen';
+import { LoginScreen } from '../screens/figma/LoginScreen';
+import { PasswordSetupScreen } from '../screens/figma/PasswordSetupScreen';
+import { PinAuthScreen } from '../screens/figma/PinAuthScreen';
+import { RegistrationPhoneScreen } from '../screens/figma/RegistrationPhoneScreen';
+import { RegistrationSmsScreen } from '../screens/figma/RegistrationSmsScreen';
+import { UserDataScreen } from '../screens/figma/UserDataScreen';
 import { PhoneEntryScreen } from '../screens/PhoneEntryScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { RegistrationScreen } from '../screens/RegistrationScreen';
@@ -32,11 +39,7 @@ export function RootNavigator() {
     return <BootSplash />;
   }
 
-  const initialRouteName = profile
-    ? 'Profile'
-    : draft
-    ? 'Registration'
-    : 'PhoneEntry';
+  const initialRouteName = profile ? 'PinAuth' : 'Login';
 
   return (
     <NavigationContainer theme={navigationTheme}>
@@ -47,6 +50,16 @@ export function RootNavigator() {
           contentStyle: { backgroundColor: theme.colors.background },
           headerShown: false,
         }}>
+        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen
+          name="RegistrationPhone"
+          component={RegistrationPhoneScreen}
+        />
+        <Stack.Screen name="RegistrationSms" component={RegistrationSmsScreen} />
+        <Stack.Screen name="UserData" component={UserDataScreen} />
+        <Stack.Screen name="PasswordSetup" component={PasswordSetupScreen} />
+        <Stack.Screen name="PinAuth" component={PinAuthScreen} />
+        <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="PhoneEntry" component={PhoneEntryScreen} />
         <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
         <Stack.Screen name="SmsVerification" component={SmsVerificationScreen} />

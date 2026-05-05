@@ -1,5 +1,3 @@
-import { useColorScheme } from 'react-native';
-
 export type AppTheme = ReturnType<typeof makeTheme>;
 
 const palette = {
@@ -51,4 +49,4 @@ const makeTheme = (dark: boolean) => ({
   },
 });
 
-export const useAppTheme = () => makeTheme(useColorScheme() === 'dark');
+export const useAppTheme = () => makeTheme(false);
