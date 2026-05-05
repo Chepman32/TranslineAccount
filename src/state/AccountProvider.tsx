@@ -40,11 +40,21 @@ export function AccountProvider({ children }: PropsWithChildren) {
     let mounted = true;
 
     const load = async () => {
-      const [storedLanguage, storedProfile, storedDraft] = await Promise.all([
-        accountStorage.loadLanguage(),
-        accountStorage.loadProfile(),
-        accountStorage.loadDraft(),
-      ]);
+      let storedLanguage: AppLanguage | null = null;
+      let storedProfile: UserProfile | null = null;
+      let storedDraft: RegistrationDraft | null = null;
+
+      try {
+        [storedLanguage, storedProfile, storedDraft] = await Promise.all([
+          accountStorage.loadLanguage(),
+          accountStorage.loadProfile(),
+          accountStorage.loadDraft(),
+        ]);
+      } catch {
+        storedLanguage = null;
+        storedProfile = null;
+        storedDraft = null;
+      }
 
       if (!mounted) {
         return;

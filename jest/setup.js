@@ -20,6 +20,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 
   return {
     __esModule: true,
+    createAsyncStorage: jest.fn(() => AsyncStorage),
     default: AsyncStorage,
     ...AsyncStorage,
   };
