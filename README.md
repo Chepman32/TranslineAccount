@@ -1,97 +1,74 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Transline Account
 
-# Getting Started
+React Native CLI test project for a localized registration flow. The app is client-only: SMS checks, registration validation, drafts, and the finished profile are simulated and stored locally on the device.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Stack
 
-## Step 1: Start Metro
+- React Native 0.85 + TypeScript
+- React Navigation native stack
+- react-hook-form + zod
+- react-i18next with RU/EN resources
+- AsyncStorage for draft/profile/language persistence
+- react-native-mask-text for the phone mask
+- @react-native-community/datetimepicker and @react-native-picker/picker
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Run
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+Install dependencies with Yarn:
 
 ```sh
-# Using npm
-npm start
+yarn install
+```
 
-# OR using Yarn
+Start Metro:
+
+```sh
 yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Run Android from another terminal:
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
 yarn android
 ```
 
-### iOS
+The project follows the Node range supported by React Native 0.85: `^20.19.4 || ^22.13.0 || ^24.3.0 || >=25.0.0`. A local `.yarnrc` also disables stale package engine failures so Yarn scripts work on the bundled Node 20.19.4 toolchain.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## Screens
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+- Phone entry: masked Kazakhstan `+7` phone input, language switcher, simulated 1 second request.
+- Role selection: customer/carrier cards with localized copy.
+- SMS verification: six-digit code input, code `123456`, localized error state, 60 second resend timer.
+- Registration: required personal/document fields, DatePicker, citizenship/category pickers, IIN checksum, age validation, carrier-only driver fields, save draft, finish.
+- Profile: displays saved data, supports edit, and clears local profile/draft on logout.
+
+## Persistence
+
+AsyncStorage stores:
+
+- current language;
+- unfinished registration draft;
+- completed profile.
+
+On app launch, a completed profile opens the Profile screen. If no profile exists but a draft exists, the app restores the Registration screen.
+
+## Verification
 
 ```sh
-bundle install
+yarn typecheck
+yarn lint
+yarn test
 ```
 
-Then, and every time you update your native dependencies, run:
+Android compile-only check:
 
 ```sh
-bundle exec pod install
+cd android
+./gradlew assembleDebug
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Known Limits
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- There is no backend; SMS and user data checks are local by design.
+- Test SMS code is fixed to `123456`.
+- The Figma file from the task was not accessible in this Codex session, so the implementation follows the supplied SDD and attached overview screenshot.
