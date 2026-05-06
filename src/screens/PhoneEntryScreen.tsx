@@ -7,12 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { AppButton } from '../components/AppButton';
 import { AppHeader } from '../components/AppHeader';
 import { Screen } from '../components/Screen';
+import { demoSmsRequestDelayMs } from '../config/demo';
 import { RootStackParamList } from '../navigation/types';
 import { useAppTheme } from '../theme';
 import {
   isValidKzPhoneDigits,
-  maskPhoneForDisplay,
+  kzMaskedPhoneLocalDigits,
   toE164Phone,
+  toKzPhoneDigits,
 } from '../utils/format';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PhoneEntry'>;
@@ -21,12 +23,13 @@ export function PhoneEntryScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const theme = useAppTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
-  const [phone, setPhone] = useState('');
+  const [localPhone, setLocalPhone] = useState('');
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const valid = isValidKzPhoneDigits(phone);
-  const showError = touched && phone.length > 0 && !valid;
+  const fullPhoneDigits = toKzPhoneDigits(localPhone);
+  const valid = isValidKzPhoneDigits(fullPhoneDigits);
+  const showError = touched && localPhone.length > 0 && !valid;
 
   const submit = () => {
     if (!valid) {
@@ -37,8 +40,10 @@ export function PhoneEntryScreen({ navigation }: Props) {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      navigation.navigate('RoleSelection', { phone: toE164Phone(phone) });
-    }, 1000);
+      navigation.navigate('RoleSelection', {
+        phone: toE164Phone(fullPhoneDigits),
+      });
+    }, demoSmsRequestDelayMs);
   };
 
   return (
@@ -70,30 +75,23 @@ export function PhoneEntryScreen({ navigation }: Props) {
         <MaskedTextInput
           autoComplete="tel"
           keyboardType="phone-pad"
-          mask="+9 (999) 999-99-99"
+          mask="+7 (999) 999-99-99"
           onBlur={() => setTouched(true)}
-          onChangeText={(_masked, raw) => setPhone(raw.replace(/\D/g, ''))}
+          onChangeText={masked =>
+            setLocalPhone(kzMaskedPhoneLocalDigits(masked))
+          }
           placeholder={t('phone.placeholder')}
           placeholderTextColor={theme.colors.textMuted}
           selectionColor={theme.colors.primary}
           style={[styles.input, showError && styles.inputError]}
           testID="phone-input"
           textContentType="telephoneNumber"
-          value={phone}
+          value={localPhone}
         />
         <Text style={[styles.hint, showError && styles.error]}>
           {showError ? t('phone.invalid') : t('phone.hint')}
         </Text>
       </View>
-
-      {valid ? (
-        <View style={styles.preview}>
-          <Text style={styles.previewLabel}>{t('phone.label')}</Text>
-          <Text style={styles.previewValue}>
-            {maskPhoneForDisplay(toE164Phone(phone))}
-          </Text>
-        </View>
-      ) : null}
     </Screen>
   );
 }
@@ -146,24 +144,5 @@ const makeStyles = (theme: ReturnType<typeof useAppTheme>) =>
     },
     error: {
       color: theme.colors.danger,
-    },
-    preview: {
-      backgroundColor: theme.colors.surface,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.l,
-      borderWidth: StyleSheet.hairlineWidth,
-      gap: theme.spacing.xs,
-      marginTop: theme.spacing.xl,
-      padding: theme.spacing.l,
-    },
-    previewLabel: {
-      color: theme.colors.textMuted,
-      fontSize: 13,
-      fontWeight: '700',
-    },
-    previewValue: {
-      color: theme.colors.text,
-      fontSize: 22,
-      fontWeight: '900',
     },
   });

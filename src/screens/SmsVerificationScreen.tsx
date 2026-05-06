@@ -8,6 +8,11 @@ import { AppButton } from '../components/AppButton';
 import { AppHeader } from '../components/AppHeader';
 import { OtpInput } from '../components/OtpInput';
 import { Screen } from '../components/Screen';
+import {
+  demoSmsCode,
+  demoSmsResendCooldownSeconds,
+  demoSmsVerificationDelayMs,
+} from '../config/demo';
 import { RootStackParamList } from '../navigation/types';
 import { useAppTheme } from '../theme';
 import { maskPhoneForDisplay } from '../utils/format';
@@ -19,7 +24,7 @@ export function SmsVerificationScreen({ navigation, route }: Props) {
   const theme = useAppTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const [code, setCode] = useState('');
-  const [seconds, setSeconds] = useState(60);
+  const [seconds, setSeconds] = useState(demoSmsResendCooldownSeconds);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -53,7 +58,7 @@ export function SmsVerificationScreen({ navigation, route }: Props) {
     setTimeout(() => {
       setChecking(false);
 
-      if (code === '123456') {
+      if (code === demoSmsCode) {
         navigation.navigate('Registration', {
           phone: route.params.phone,
           role: route.params.role,
@@ -62,12 +67,12 @@ export function SmsVerificationScreen({ navigation, route }: Props) {
         return;
       }
 
-      setError(t('sms.wrongCode'));
-    }, 700);
+      setError(t('sms.wrongCode', { code: demoSmsCode }));
+    }, demoSmsVerificationDelayMs);
   };
 
   const resend = () => {
-    setSeconds(60);
+    setSeconds(demoSmsResendCooldownSeconds);
     setCode('');
     setError('');
     setNotice(t('sms.resent'));

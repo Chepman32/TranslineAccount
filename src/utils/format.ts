@@ -4,8 +4,23 @@ export const phoneDigits = (value: string) => value.replace(/\D/g, '');
 
 export const toE164Phone = (digits: string) => `+${digits}`;
 
-export const isValidKzPhoneDigits = (digits: string) =>
-  digits.length === 11 && digits.startsWith('7');
+export const kzLocalPhoneDigits = (value: string) =>
+  phoneDigits(value).slice(0, 10);
+
+export const kzMaskedPhoneLocalDigits = (value: string) => {
+  const digits = phoneDigits(value);
+
+  return (digits.startsWith('7') ? digits.slice(1) : digits).slice(0, 10);
+};
+
+export const toKzPhoneDigits = (localDigits: string) =>
+  `7${phoneDigits(localDigits).slice(0, 10)}`;
+
+export const isValidKzPhoneDigits = (digits: string) => {
+  const normalized = phoneDigits(digits);
+
+  return normalized.length === 11 && normalized.startsWith('7');
+};
 
 export const maskPhoneForDisplay = (phone: string) => {
   const digits = phoneDigits(phone);
