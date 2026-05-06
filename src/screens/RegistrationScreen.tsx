@@ -44,6 +44,7 @@ export function RegistrationScreen({ navigation, route }: Props) {
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const [notice, setNotice] = useState('');
   const { phone, role, mode = 'new' } = route.params;
+  const isEditing = mode === 'edit';
   const today = useMemo(() => new Date(), []);
   const schema = useMemo(() => makeRegistrationSchema(t, role), [role, t]);
 
@@ -76,7 +77,7 @@ export function RegistrationScreen({ navigation, route }: Props) {
   });
 
   const watchedValues = watch();
-  const canFinish = schema.safeParse(watchedValues).success;
+  const canSubmit = schema.safeParse(watchedValues).success;
 
   useEffect(() => {
     reset(defaultValues);
@@ -132,7 +133,8 @@ export function RegistrationScreen({ navigation, route }: Props) {
         ...values,
         phone,
         role,
-        completedAt: new Date().toISOString(),
+        completedAt:
+          isEditing && profile ? profile.completedAt : new Date().toISOString(),
       });
 
       navigation.dispatch(
@@ -145,8 +147,15 @@ export function RegistrationScreen({ navigation, route }: Props) {
     () => setNotice(t('registration.fixErrors')),
   );
 
-  const subtitle =
-    role === 'carrier'
+  const headerTitle = isEditing
+    ? t('registration.editTitle')
+    : t('registration.title');
+  const headerSubtitle =
+    isEditing
+      ? role === 'carrier'
+        ? t('registration.editSubtitleCarrier')
+        : t('registration.editSubtitleCustomer')
+      : role === 'carrier'
       ? t('registration.subtitleCarrier')
       : t('registration.subtitleCustomer');
 
@@ -154,26 +163,28 @@ export function RegistrationScreen({ navigation, route }: Props) {
     <Screen
       footer={
         <View style={styles.footer}>
-          {!canFinish ? (
+          {!canSubmit ? (
             <Text style={styles.footerHint}>{t('registration.fixErrors')}</Text>
           ) : null}
-          <AppButton
-            onPress={saveCurrentDraft}
-            title={t('common.saveDraft')}
-            variant="secondary"
-          />
+          {!isEditing ? (
+            <AppButton
+              onPress={saveCurrentDraft}
+              title={t('common.saveDraft')}
+              variant="secondary"
+            />
+          ) : null}
           <AppButton
             loading={isSubmitting}
             onPress={finish}
-            title={t('common.finish')}
-            variant={canFinish ? 'primary' : 'secondary'}
+            title={isEditing ? t('common.save') : t('common.finish')}
+            variant={canSubmit ? 'primary' : 'secondary'}
           />
         </View>
       }>
       <AppHeader
-        step={t('registration.step')}
-        subtitle={subtitle}
-        title={t('registration.title')}
+        step={isEditing ? undefined : t('registration.step')}
+        subtitle={headerSubtitle}
+        title={headerTitle}
       />
 
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
