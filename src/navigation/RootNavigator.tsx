@@ -5,11 +5,11 @@ import {
   Theme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React, { useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { enableScreens } from 'react-native-screens';
-import { useTranslation } from 'react-i18next';
 
+import { AnimatedSplashScreen } from '../components/AnimatedSplashScreen';
 import { PhoneEntryScreen } from '../screens/PhoneEntryScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { RegistrationScreen } from '../screens/RegistrationScreen';
@@ -26,11 +26,11 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export function RootNavigator() {
   const { bootstrapped, draft, profile } = useAccount();
   const theme = useAppTheme();
+  const [splashFinished, setSplashFinished] = useState(false);
   const navigationTheme = useMemo(() => makeNavigationTheme(theme), [theme]);
-
-  if (!bootstrapped) {
-    return <BootSplash />;
-  }
+  const handleSplashFinish = useCallback(() => {
+    setSplashFinished(true);
+  }, []);
 
   const initialRouteName = profile
     ? 'Profile'
@@ -39,42 +39,41 @@ export function RootNavigator() {
     : 'PhoneEntry';
 
   return (
-    <NavigationContainer theme={navigationTheme}>
-      <Stack.Navigator
-        initialRouteName={initialRouteName}
-        screenOptions={{
-          animation: 'slide_from_right',
-          contentStyle: { backgroundColor: theme.colors.background },
-          headerShown: false,
-        }}>
-        <Stack.Screen name="PhoneEntry" component={PhoneEntryScreen} />
-        <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
-        <Stack.Screen name="SmsVerification" component={SmsVerificationScreen} />
-        <Stack.Screen
-          component={RegistrationScreen}
-          initialParams={
-            draft
-              ? { phone: draft.phone, role: draft.role, mode: 'draft' }
-              : undefined
-          }
-          name="Registration"
+    <View style={styles.root}>
+      {bootstrapped ? (
+        <NavigationContainer theme={navigationTheme}>
+          <Stack.Navigator
+            initialRouteName={initialRouteName}
+            screenOptions={{
+              animation: 'slide_from_right',
+              contentStyle: { backgroundColor: theme.colors.background },
+              headerShown: false,
+            }}>
+            <Stack.Screen name="PhoneEntry" component={PhoneEntryScreen} />
+            <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
+            <Stack.Screen
+              name="SmsVerification"
+              component={SmsVerificationScreen}
+            />
+            <Stack.Screen
+              component={RegistrationScreen}
+              initialParams={
+                draft
+                  ? { phone: draft.phone, role: draft.role, mode: 'draft' }
+                  : undefined
+              }
+              name="Registration"
+            />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      ) : null}
+      {!splashFinished ? (
+        <AnimatedSplashScreen
+          ready={bootstrapped}
+          onFinish={handleSplashFinish}
         />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
-  );
-}
-
-function BootSplash() {
-  const { t } = useTranslation();
-  const theme = useAppTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
-
-  return (
-    <View style={styles.boot}>
-      <ActivityIndicator color={theme.colors.primary} size="large" />
-      <Text style={styles.bootTitle}>{t('boot.title')}</Text>
-      <Text style={styles.bootSubtitle}>{t('boot.subtitle')}</Text>
+      ) : null}
     </View>
   );
 }
@@ -97,25 +96,8 @@ const makeNavigationTheme = (
   };
 };
 
-const makeStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    boot: {
-      alignItems: 'center',
-      backgroundColor: theme.colors.background,
-      flex: 1,
-      gap: theme.spacing.m,
-      justifyContent: 'center',
-      padding: theme.spacing.xl,
-    },
-    bootTitle: {
-      color: theme.colors.text,
-      fontSize: 22,
-      fontWeight: '900',
-      marginTop: theme.spacing.m,
-    },
-    bootSubtitle: {
-      color: theme.colors.textMuted,
-      fontSize: 15,
-      textAlign: 'center',
-    },
-  });
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
