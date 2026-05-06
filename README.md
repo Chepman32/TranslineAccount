@@ -1,34 +1,37 @@
 # Transline Account
 
-React Native CLI app for a localized account registration flow. The app is client-only: phone verification, registration validation, drafts, and the finished profile are handled locally on the device.
+React Native CLI-приложение для локализованного сценария регистрации аккаунта. Приложение работает только на клиенте: проверка телефона, валидация регистрации, черновики и готовый профиль обрабатываются локально на устройстве. Необходимые данные для регистрации:
+OTP - 123456
+ИИН - 12456789013
 
-## Stack
 
-- React Native 0.85 with TypeScript
+## Стек
+
+- React Native 0.85 с TypeScript
 - React Navigation native stack
-- react-hook-form with zod validation
-- react-i18next resources for Russian and English
-- AsyncStorage for language, draft, and profile persistence
-- react-native-mask-text for the Kazakhstan phone mask
-- @react-native-community/datetimepicker and @react-native-picker/picker
+- react-hook-form с валидацией через zod
+- react-i18next с ресурсами для русского и английского языков
+- AsyncStorage для хранения языка, черновика и профиля
+- react-native-mask-text для маски казахстанского номера телефона
+- @react-native-community/datetimepicker и @react-native-picker/picker
 
-## Requirements
+## Требования
 
-- Node in the range required by this project: `^20.19.4 || ^22.13.0 || ^24.3.0 || >=25.0.0`
+- Node в диапазоне, который требуется проекту: `^20.19.4 || ^22.13.0 || ^24.3.0 || >=25.0.0`
 - Yarn 1.x
-- Android Studio and a configured Android SDK for Android builds
-- Xcode and CocoaPods for iOS builds
-- Ruby `>= 2.6.10` if installing iOS pods through Bundler
+- Android Studio и настроенный Android SDK для Android-сборок
+- Xcode и CocoaPods для iOS-сборок
+- Ruby `>= 2.6.10`, если iOS pods устанавливаются через Bundler
 
-The repo includes `.yarnrc` with `ignore-engines true` so Yarn can install under the bundled Node toolchain used by the workspace.
+В репозитории есть `.yarnrc` с `ignore-engines true`, поэтому Yarn может устанавливать зависимости под встроенным Node toolchain, который используется в workspace.
 
-## Install
+## Установка
 
 ```sh
 yarn install
 ```
 
-For iOS, install pods after JavaScript dependencies:
+Для iOS после установки JavaScript-зависимостей установите pods:
 
 ```sh
 bundle install
@@ -37,27 +40,27 @@ bundle exec pod install
 cd ..
 ```
 
-## Run
+## Запуск
 
-Start Metro:
+Запустите Metro:
 
 ```sh
 yarn start
 ```
 
-Run Android from another terminal:
+Запустите Android из другого терминала:
 
 ```sh
 yarn android
 ```
 
-Run iOS from another terminal:
+Запустите iOS из другого терминала:
 
 ```sh
 yarn ios
 ```
 
-## Verification
+## Проверка
 
 ```sh
 yarn typecheck
@@ -65,14 +68,14 @@ yarn lint
 yarn test
 ```
 
-Android compile-only check:
+Проверка Android только компиляцией:
 
 ```sh
 cd android
 ./gradlew :app:assembleDebug --no-daemon
 ```
 
-iOS compile-only check:
+Проверка iOS только компиляцией:
 
 ```sh
 xcodebuild \
@@ -84,79 +87,79 @@ xcodebuild \
   build
 ```
 
-## App Flow
+## Сценарий приложения
 
-1. Enter a Kazakhstan phone number.
-2. Choose a role: customer or carrier.
-3. Enter the SMS verification code.
-4. Complete the registration form.
-5. Review the saved profile, edit it, or log out to clear local profile and draft data.
+1. Введите казахстанский номер телефона.
+2. Выберите роль: клиент или перевозчик.
+3. Введите SMS-код подтверждения.
+4. Заполните регистрационную форму.
+5. Проверьте сохраненный профиль, отредактируйте его или выйдите из аккаунта, чтобы очистить локальные данные профиля и черновика.
 
-If a completed profile exists, the app opens the profile screen on launch. If there is no profile but a draft exists, the registration screen restores that draft.
+Если готовый профиль уже существует, при запуске приложение открывает экран профиля. Если профиля нет, но есть черновик, экран регистрации восстанавливает этот черновик.
 
-## Manual Test Values
+## Тестовые значения для ручной проверки
 
-These values pass the current validation rules and are suitable for manual QA.
+Эти значения проходят текущие правила валидации и подходят для ручного QA.
 
-Phone:
+Телефон:
 
 ```text
 +7 (978) 827-30-47
-Editable digits: 9788273047
-Stored E.164 value: +79788273047
+Редактируемые цифры: 9788273047
+Сохраненное значение E.164: +79788273047
 ```
 
-SMS verification:
+SMS-подтверждение:
 
 ```text
 123456
 ```
 
-Customer profile:
+Профиль клиента:
 
 ```text
-Full name: Ivan Petrov
-Birth date: 1990-05-10
-Citizenship: Kazakhstan
-IIN: 900510300010
-ID series/number: 123456789
-ID issue date: 2021-01-10
-Issued by: Ministry of Justice
+ФИО: Ivan Petrov
+Дата рождения: 1990-05-10
+Гражданство: Kazakhstan
+ИИН: 900510300010
+Серия/номер документа: 123456789
+Дата выдачи документа: 2021-01-10
+Кем выдан: Ministry of Justice
 ```
 
-Carrier-only fields:
+Поля только для перевозчика:
 
 ```text
-Driver license number: DL123456
-Driver category: CE
-Driver license issue date: 2022-04-15
+Номер водительского удостоверения: DL123456
+Категория водительского удостоверения: CE
+Дата выдачи водительского удостоверения: 2022-04-15
 ```
 
-## Validation Rules
+## Правила валидации
 
-- Phone input uses a fixed `+7` mask and accepts 10 editable digits after it.
-- SMS code is fixed to `123456`.
-- Full name is required and must be at least 3 characters.
-- Birth date must be valid, not in the future, and produce an age from 18 to 64.
-- Citizenship must be selected.
-- IIN must contain 12 digits and pass the Kazakhstan checksum.
-- ID series/number must be at least 4 characters.
-- ID issue date must be valid and not in the future.
-- Issuing authority must be at least 3 characters.
-- Carrier registrations also require driver license number, driver category, and driver license issue date.
+- Поле телефона использует фиксированную маску `+7` и принимает 10 редактируемых цифр после нее.
+- SMS-код фиксирован: `123456`.
+- ФИО обязательно и должно содержать не менее 3 символов.
+- Дата рождения должна быть корректной, не быть в будущем и давать возраст от 18 до 64 лет.
+- Гражданство должно быть выбрано.
+- ИИН должен содержать 12 цифр и проходить проверку контрольной суммы Казахстана.
+- Серия/номер документа должны содержать не менее 4 символов.
+- Дата выдачи документа должна быть корректной и не быть в будущем.
+- Орган выдачи должен содержать не менее 3 символов.
+- Для регистрации перевозчика также обязательны номер водительского удостоверения, категория водительского удостоверения и дата его выдачи.
 
-## Local Data
+## Локальные данные
 
-AsyncStorage keeps:
+AsyncStorage хранит:
 
 - `@transline-account/language`
 - `@transline-account/draft`
 - `@transline-account/profile`
 
-Logging out from the profile screen clears the saved profile and draft. Language remains stored so the next launch keeps the selected locale.
+Выход из аккаунта на экране профиля очищает сохраненный профиль и черновик. Язык остается сохраненным, поэтому следующий запуск сохраняет выбранную локаль.
 
-## Limits
+## Ограничения
 
-- There is no backend integration.
-- SMS sending is simulated with a local delay.
-- Profile and draft data are stored only on the device.
+- Интеграции с backend нет.
+- Отправка SMS имитируется с локальной задержкой.
+- Данные профиля и черновика хранятся только на устройстве.
